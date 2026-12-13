@@ -106,13 +106,8 @@ export default function LegalActPage() {
               </div>
             </div>
 
-            <div className="legal-hero__visual" aria-label="Контроль бизнеса с LegalAct">
-              <div className="legal-hero__dashboard">
-                <div className="legal-hero__dashboard-head"><span>Финансовый контроль</span><span>●</span></div>
-                <div className="legal-hero__dashboard-row"><span>Налоговая отчетность</span><strong>Принято</strong></div>
-                <div className="legal-hero__dashboard-row"><span>Бухгалтерский учет</span><strong>Актуально</strong></div>
-                <div className="legal-hero__dashboard-row"><span>Юридические риски</span><strong>Под контролем</strong></div>
-              </div>
+            <div className="legal-hero__visual" aria-label="Профессиональная команда LegalAct">
+              <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1100&q=85" alt="Команда юридического и бухгалтерского консалтинга" />
               <div className="legal-hero__badge">
                 <span className="legal-hero__badge-icon"><ShieldCheck size={22} /></span>
                 <div><strong>Защита бизнеса</strong><span>Юридически и финансово</span></div>
@@ -162,7 +157,7 @@ export default function LegalActPage() {
                 </div>
                 <span>Индивидуальный подход</span>
                 <h3>Подберём формат сопровождения под задачи и размер вашей компании.</h3>
-                <button type="button" className="legal-text-button" onClick={() => scrollTo('footer')}>Оставить заявку <ArrowRight size={16} /></button>
+                <button type="button" className="legal-text-button" onClick={() => document.querySelector('.legal-footer__contact')?.scrollIntoView({ behavior: 'smooth' })}>Оставить заявку <ArrowRight size={16} /></button>
               </aside>
             </div>
           </div>
@@ -244,7 +239,7 @@ export default function LegalActPage() {
         </section>
       </main>
 
-      <footer className="legal-footer" id="footer">
+      <footer className="legal-footer">
         <div className="legal-container legal-footer__inner">
           <div className="legal-footer__contact"><span className="legal-kicker">Начните сотрудничество</span><h2>Получите аудит бизнес-процессов бесплатно</h2><a className="legal-button" href="tel:+998712001801">Связаться с экспертом <ArrowRight size={17} /></a></div>
           <div className="legal-footer__brand"><div className="legal-brand legal-brand--footer"><span className="legal-brand__mark"><Scale size={21} /></span><span>legalact<span>.uz</span></span></div><p>Бухгалтерское и юридическое сопровождение бизнеса.</p><small>© 2026 LegalAct. Все права защищены.</small></div>
