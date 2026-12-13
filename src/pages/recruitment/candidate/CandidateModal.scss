@@ -1,0 +1,6 @@
+// Styles for the candidate modal and resume viewer.
+
+.candidate-resume-sheet {
+  transform: scale(var(--resume-scale));
+  transform-origin: top center;
+}

@@ -73,6 +73,23 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
   }, [candidates]);
 
   useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setSelectedCandidateId(null);
+      setShowCreateVacancy(false);
+      setShowEditVacancy(false);
+      setShowManualCandidate(false);
+      setShowImportModal(false);
+      setShowFormBuilder(false);
+      setShowProfileMenu(false);
+      setShowRescheduleInput(false);
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, []);
+
+  useEffect(() => {
     setActiveView(initialView);
     if (initialVacancyId) setSelectedVacancyId(initialVacancyId);
   }, [initialView, initialVacancyId]);
@@ -213,6 +230,7 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
       }
       return {
         ...c,
+        rejected: false,
         interview2Status: 'pending'
       };
     }));
@@ -227,7 +245,15 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
   };
 
   const handleReschedule = (candId) => {
-    if (!rescheduleDate.trim()) return;
+    if (!rescheduleDate.trim()) {
+      showToast('Укажите дату и время собеседования');
+      return;
+    }
+
+    if (!/^\d{2}\.\d{2}\.\d{4}(\s+\d{2}:\d{2})?$/.test(rescheduleDate.trim())) {
+      showToast('Укажите дату в формате 07.12.2026 15:00');
+      return;
+    }
     setCandidates(prev => prev.map(c => {
       if (c.id !== candId) return c;
       return {
@@ -252,7 +278,17 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
   // Создание новой вакансии
   const handleCreateVacancy = (e) => {
     e.preventDefault();
-    if (!newVacForm.title.trim()) return;
+    if (!newVacForm.title.trim()) {
+      showToast('Укажите название вакансии');
+      return;
+    }
+
+    const salaryFrom = Number(String(newVacForm.salaryFrom).replace(/[^0-9]/g, ''));
+    const salaryTo = Number(String(newVacForm.salaryTo).replace(/[^0-9]/g, ''));
+    if (salaryFrom && salaryTo && salaryTo < salaryFrom) {
+      showToast('Максимальная зарплата не может быть меньше минимальной');
+      return;
+    }
     const created = {
       id: `vac-${Date.now()}`,
       title: newVacForm.title,
@@ -309,7 +345,14 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
 
   const handleSaveVacancy = (event) => {
     event.preventDefault();
-    if (!editVacancyForm?.title.trim()) return;
+    if (!currentVacancy) {
+      showToast('Сначала выберите вакансию');
+      return;
+    }
+    if (!editVacancyForm?.title.trim()) {
+      showToast('Укажите название вакансии');
+      return;
+    }
     setVacancies(prev => prev.map(v => v.id === currentVacancy.id ? {
       ...v,
       title: editVacancyForm.title,
@@ -341,7 +384,23 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
 
   const handleAddManualCandidate = (event) => {
     event.preventDefault();
-    if (!manualCandidateForm.fullName.trim() || !currentVacancy) return;
+    if (!manualCandidateForm.fullName.trim()) {
+      showToast('Укажите ФИО кандидата');
+      return;
+    }
+    if (!currentVacancy) {
+      showToast('Сначала выберите вакансию');
+      return;
+    }
+
+    const duplicate = candidates.some(candidate =>
+      candidate.fullName.trim().toLowerCase() === manualCandidateForm.fullName.trim().toLowerCase()
+      || (manualCandidateForm.phone.trim() && candidate.phone === manualCandidateForm.phone.trim())
+    );
+    if (duplicate) {
+      showToast('Такой кандидат уже добавлен в список');
+      return;
+    }
     const candidate = {
       id: `cand-${Date.now()}`,
       vacancyId: currentVacancy.id,
@@ -386,6 +445,7 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
 
   // Live-конструктор анкеты: переключение поля
   const toggleFormField = (fieldId) => {
+    if (!currentVacancy) return;
     setVacancies(prev => prev.map(v => {
       if (v.id !== currentVacancy.id) return v;
       return {
@@ -396,7 +456,11 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
   };
 
   const addCustomFormField = () => {
-    if (!newFieldName.trim()) return;
+    if (!newFieldName.trim()) {
+      showToast('Укажите название поля');
+      return;
+    }
+    if (!currentVacancy) return;
     setVacancies(prev => prev.map(v => {
       if (v.id !== currentVacancy.id) return v;
       return {
@@ -440,6 +504,11 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
 
   // Импорт откликов (демо)
   const handleDemoImport = () => {
+    if (!currentVacancy) {
+      showToast('Сначала выберите вакансию');
+      return;
+    }
+
     const importedCand = {
       id: `cand-${Date.now()}`,
       vacancyId: currentVacancy.id,
@@ -470,7 +539,12 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
         ]
       }
     };
-    setCandidates([importedCand, ...candidates]);
+    if (candidates.some(candidate => candidate.pdfFile === importedCand.pdfFile)) {
+      showToast('Это резюме уже импортировано');
+      return;
+    }
+
+    setCandidates(prev => [importedCand, ...prev]);
     setShowImportModal(false);
     showToast('Успешно импортировано 1 новое резюме с HeadHunter');
   };
@@ -693,7 +767,7 @@ export default function RecruitmentPage({ initialView = 'vacancies', initialVaca
           <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Импорт резюме и откликов</h3>
-              <button onClick={() => setShowImportModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button type="button" onClick={() => setShowImportModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
             </div>

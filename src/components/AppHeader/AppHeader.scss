@@ -1,0 +1,110 @@
+
+.app-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 72px;
+  z-index: 40;
+  height: 72px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.app-header__inner {
+  height: 72px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.app-header__breadcrumbs {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.app-header__breadcrumbs strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+.app-header__profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-header__avatar {
+  width: 38px;
+  height: 38px;
+  border: 2px solid #fee2e2;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-header__name {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-header__menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 190px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+.app-header__menu button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.app-header__menu button:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .app-header,
+  .app-header__inner {
+    left: 0;
+  }
+
+  .app-header {
+    left: 0;
+  }
+
+  .app-header__inner {
+    padding: 0 16px;
+  }
+
+  .app-header__name {
+    display: none;
+  }
+}
